@@ -1,0 +1,45 @@
+# Python / virtual environment
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Node / frontend build
+web/node_modules/
+web/dist/
+node_modules/
+
+# Large datasets & trained model weights (never commit to GitHub)
+Dataset/
+models/**/*.pt
+models/**/*.pth
+models/**/*.onnx
+*.pt
+*.pth
+*.onnx
+
+# Local databases, session logs, secrets & environment files
+outputs/session_logs/
+*.db
+*.sqlite
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+*.sqlite-wal
+*.sqlite-shm
+outputs/session_logs/*.csv
+.env
+.env.*
+*.log
+.DS_Store
+Thumbs.db
+
+# IDE / OS
+.vscode/
+.idea/
+
+# Note: Keep docs/, src/, web/src/, hardware/, .streamlit/config.toml,
+# models/*/model_config.json, and outputs/experiments_seed42/*.json tracked.

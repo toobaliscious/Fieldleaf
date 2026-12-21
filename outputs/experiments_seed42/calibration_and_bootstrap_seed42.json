@@ -1,0 +1,60 @@
+{
+  "exp_a_ordinary_aug": {
+    "val_temperature_T": 0.3436,
+    "test_raw_ece": 0.0806,
+    "test_cal_ece": 0.0076,
+    "test_acc_bootstrap_95ci": [
+      0.9652,
+      1.0
+    ],
+    "test_errors": [
+      {
+        "path": "Radish Leaves/IMG_1667.JPG",
+        "true": "Radish Leaves",
+        "pred": "Spinach",
+        "conf": 0.573
+      },
+      {
+        "path": "Spinach/IMG20251231160417.jpg",
+        "true": "Spinach",
+        "pred": "Red Amaranth",
+        "conf": 0.7369
+      },
+      {
+        "path": "Sweet Pumpkin Leaves/IMG20251231164702.jpg",
+        "true": "Sweet Pumpkin Leaves",
+        "pred": "Red Amaranth",
+        "conf": 0.4623
+      }
+    ]
+  },
+  "exp_b_illum_bg_aug": {
+    "val_temperature_T": 0.4668,
+    "test_raw_ece": 0.0549,
+    "test_cal_ece": 0.0102,
+    "test_acc_bootstrap_95ci": [
+      0.9652,
+      1.0
+    ],
+    "test_errors": [
+      {
+        "path": "Radish Leaves/IMG20251230134446.jpg",
+        "true": "Radish Leaves",
+        "pred": "Spinach",
+        "conf": 0.937
+      },
+      {
+        "path": "Spinach/IMG20251231160417.jpg",
+        "true": "Spinach",
+        "pred": "Red Amaranth",
+        "conf": 0.8826
+      },
+      {
+        "path": "Sweet Pumpkin Leaves/IMG20251231164702.jpg",
+        "true": "Sweet Pumpkin Leaves",
+        "pred": "Spinach",
+        "conf": 0.6281
+      }
+    ]
+  }
+}

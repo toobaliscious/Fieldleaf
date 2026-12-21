@@ -1,0 +1,885 @@
+{
+  "seed": 42,
+  "exp_a_ordinary_aug": {
+    "experiment": "exp_a_ordinary_aug",
+    "seed": 42,
+    "elapsed_sec": 4911.02,
+    "best_val_macro_f1": 1.0,
+    "note": "Synthetic stress tests are derived from held-out test copies, not external field validation.",
+    "clean_test": {
+      "accuracy": 0.9850746268656716,
+      "balanced_accuracy": 0.9836055836055836,
+      "macro_precision": 0.9884615384615385,
+      "macro_recall": 0.9836055836055836,
+      "macro_f1": 0.9858561878626343,
+      "spinach_precision": 0.9807692307692307,
+      "spinach_recall": 0.9807692307692307,
+      "spinach_f1": 0.9807692307692307,
+      "per_class": {
+        "Purslane": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 34
+        },
+        "Radish Leaves": {
+          "precision": 1.0,
+          "recall": 0.9642857142857143,
+          "f1": 0.9818181818181818,
+          "support": 28
+        },
+        "Red Amaranth": {
+          "precision": 0.9615384615384616,
+          "recall": 1.0,
+          "f1": 0.9803921568627451,
+          "support": 50
+        },
+        "Spinach": {
+          "precision": 0.9807692307692307,
+          "recall": 0.9807692307692307,
+          "f1": 0.9807692307692307,
+          "support": 52
+        },
+        "Sweet Pumpkin Leaves": {
+          "precision": 1.0,
+          "recall": 0.972972972972973,
+          "f1": 0.9863013698630136,
+          "support": 37
+        }
+      },
+      "confusion_matrix": [
+        [
+          34,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          27,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          50,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          51,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          36
+        ]
+      ]
+    },
+    "synthetic_stress_tests": {
+      "brightness_low": {
+        "accuracy": 0.9850746268656716,
+        "balanced_accuracy": 0.9847122416534182,
+        "macro_precision": 0.9871871871871871,
+        "macro_recall": 0.9847122416534182,
+        "macro_f1": 0.9858157330418665,
+        "spinach_precision": 0.9629629629629629,
+        "spinach_recall": 1.0,
+        "spinach_f1": 0.9811320754716981,
+        "per_class": {
+          "Purslane": {
+            "precision": 1.0,
+            "recall": 0.9705882352941176,
+            "f1": 0.9850746268656716,
+            "support": 34
+          },
+          "Radish Leaves": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 28
+          },
+          "Red Amaranth": {
+            "precision": 1.0,
+            "recall": 0.98,
+            "f1": 0.98989898989899,
+            "support": 50
+          },
+          "Spinach": {
+            "precision": 0.9629629629629629,
+            "recall": 1.0,
+            "f1": 0.9811320754716981,
+            "support": 52
+          },
+          "Sweet Pumpkin Leaves": {
+            "precision": 0.972972972972973,
+            "recall": 0.972972972972973,
+            "f1": 0.972972972972973,
+            "support": 37
+          }
+        },
+        "confusion_matrix": [
+          [
+            33,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            28,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            49,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            52,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            36
+          ]
+        ]
+      },
+      "brightness_high": {
+        "accuracy": 0.945273631840796,
+        "balanced_accuracy": 0.9351245479480774,
+        "macro_precision": 0.948688605512135,
+        "macro_recall": 0.9351245479480774,
+        "macro_f1": 0.9407499739131261,
+        "spinach_precision": 0.9807692307692307,
+        "spinach_recall": 0.9807692307692307,
+        "spinach_f1": 0.9807692307692307,
+        "per_class": {
+          "Purslane": {
+            "precision": 0.9117647058823529,
+            "recall": 0.9117647058823529,
+            "f1": 0.9117647058823529,
+            "support": 34
+          },
+          "Radish Leaves": {
+            "precision": 0.96,
+            "recall": 0.8571428571428571,
+            "f1": 0.9056603773584906,
+            "support": 28
+          },
+          "Red Amaranth": {
+            "precision": 0.8909090909090909,
+            "recall": 0.98,
+            "f1": 0.9333333333333333,
+            "support": 50
+          },
+          "Spinach": {
+            "precision": 0.9807692307692307,
+            "recall": 0.9807692307692307,
+            "f1": 0.9807692307692307,
+            "support": 52
+          },
+          "Sweet Pumpkin Leaves": {
+            "precision": 1.0,
+            "recall": 0.9459459459459459,
+            "f1": 0.9722222222222222,
+            "support": 37
+          }
+        },
+        "confusion_matrix": [
+          [
+            31,
+            1,
+            2,
+            0,
+            0
+          ],
+          [
+            2,
+            24,
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            49,
+            1,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            51,
+            0
+          ],
+          [
+            0,
+            0,
+            2,
+            0,
+            35
+          ]
+        ]
+      },
+      "contrast_shift": {
+        "accuracy": 0.9800995024875622,
+        "balanced_accuracy": 0.97993762993763,
+        "macro_precision": 0.9847605224963715,
+        "macro_recall": 0.97993762993763,
+        "macro_f1": 0.9819134414329111,
+        "spinach_precision": 0.9622641509433962,
+        "spinach_recall": 0.9807692307692307,
+        "spinach_f1": 0.9714285714285714,
+        "per_class": {
+          "Purslane": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 34
+          },
+          "Radish Leaves": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 28
+          },
+          "Red Amaranth": {
+            "precision": 0.9615384615384616,
+            "recall": 1.0,
+            "f1": 0.9803921568627451,
+            "support": 50
+          },
+          "Spinach": {
+            "precision": 0.9622641509433962,
+            "recall": 0.9807692307692307,
+            "f1": 0.9714285714285714,
+            "support": 52
+          },
+          "Sweet Pumpkin Leaves": {
+            "precision": 1.0,
+            "recall": 0.918918918918919,
+            "f1": 0.9577464788732394,
+            "support": 37
+          }
+        },
+        "confusion_matrix": [
+          [
+            34,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            28,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            50,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            51,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            2,
+            34
+          ]
+        ]
+      },
+      "occlusion_cutout": {
+        "accuracy": 0.9900497512437811,
+        "balanced_accuracy": 0.9874517374517374,
+        "macro_precision": 0.9905121293800538,
+        "macro_recall": 0.9874517374517374,
+        "macro_f1": 0.9888205977068395,
+        "spinach_precision": 0.9811320754716981,
+        "spinach_recall": 1.0,
+        "spinach_f1": 0.9904761904761905,
+        "per_class": {
+          "Purslane": {
+            "precision": 0.9714285714285714,
+            "recall": 1.0,
+            "f1": 0.9855072463768116,
+            "support": 34
+          },
+          "Radish Leaves": {
+            "precision": 1.0,
+            "recall": 0.9642857142857143,
+            "f1": 0.9818181818181818,
+            "support": 28
+          },
+          "Red Amaranth": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 50
+          },
+          "Spinach": {
+            "precision": 0.9811320754716981,
+            "recall": 1.0,
+            "f1": 0.9904761904761905,
+            "support": 52
+          },
+          "Sweet Pumpkin Leaves": {
+            "precision": 1.0,
+            "recall": 0.972972972972973,
+            "f1": 0.9863013698630136,
+            "support": 37
+          }
+        },
+        "confusion_matrix": [
+          [
+            34,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            27,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            50,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            52,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            36
+          ]
+        ]
+      }
+    },
+    "deltas_vs_clean": {
+      "brightness_low": {
+        "delta_accuracy": 0.0,
+        "delta_balanced_accuracy": 0.0011066580478346077,
+        "delta_macro_f1": -4.045482076775464e-05,
+        "delta_spinach_precision": -0.017806267806267817,
+        "delta_spinach_recall": 0.019230769230769273,
+        "delta_spinach_f1": 0.00036284470246739087
+      },
+      "brightness_high": {
+        "delta_accuracy": -0.03980099502487555,
+        "delta_balanced_accuracy": -0.048481035657506166,
+        "delta_macro_f1": -0.0451062139495082,
+        "delta_spinach_precision": 0.0,
+        "delta_spinach_recall": 0.0,
+        "delta_spinach_f1": 0.0
+      },
+      "contrast_shift": {
+        "delta_accuracy": -0.00497512437810943,
+        "delta_balanced_accuracy": -0.003667953667953583,
+        "delta_macro_f1": -0.003942746429723143,
+        "delta_spinach_precision": -0.018505079825834492,
+        "delta_spinach_recall": 0.0,
+        "delta_spinach_f1": -0.009340659340659307
+      },
+      "occlusion_cutout": {
+        "delta_accuracy": 0.004975124378109541,
+        "delta_balanced_accuracy": 0.0038461538461538325,
+        "delta_macro_f1": 0.002964409844205207,
+        "delta_spinach_precision": 0.00036284470246739087,
+        "delta_spinach_recall": 0.019230769230769273,
+        "delta_spinach_f1": 0.009706959706959783
+      }
+    }
+  },
+  "exp_b_illum_bg_aug": {
+    "experiment": "exp_b_illum_bg_aug",
+    "seed": 42,
+    "elapsed_sec": 4875.54,
+    "best_val_macro_f1": 1.0,
+    "note": "Synthetic stress tests are derived from held-out test copies, not external field validation.",
+    "clean_test": {
+      "accuracy": 0.9850746268656716,
+      "balanced_accuracy": 0.9836055836055836,
+      "macro_precision": 0.9885312615612282,
+      "macro_recall": 0.9836055836055836,
+      "macro_f1": 0.9859294266021514,
+      "spinach_precision": 0.9622641509433962,
+      "spinach_recall": 0.9807692307692307,
+      "spinach_f1": 0.9714285714285714,
+      "per_class": {
+        "Purslane": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 34
+        },
+        "Radish Leaves": {
+          "precision": 1.0,
+          "recall": 0.9642857142857143,
+          "f1": 0.9818181818181818,
+          "support": 28
+        },
+        "Red Amaranth": {
+          "precision": 0.9803921568627451,
+          "recall": 1.0,
+          "f1": 0.9900990099009901,
+          "support": 50
+        },
+        "Spinach": {
+          "precision": 0.9622641509433962,
+          "recall": 0.9807692307692307,
+          "f1": 0.9714285714285714,
+          "support": 52
+        },
+        "Sweet Pumpkin Leaves": {
+          "precision": 1.0,
+          "recall": 0.972972972972973,
+          "f1": 0.9863013698630136,
+          "support": 37
+        }
+      },
+      "confusion_matrix": [
+        [
+          34,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          27,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          50,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          51,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          36
+        ]
+      ]
+    },
+    "synthetic_stress_tests": {
+      "brightness_low": {
+        "accuracy": 0.9800995024875622,
+        "balanced_accuracy": 0.9764627264627265,
+        "macro_precision": 0.9847605224963715,
+        "macro_recall": 0.9764627264627265,
+        "macro_f1": 0.9802170122234586,
+        "spinach_precision": 0.9622641509433962,
+        "spinach_recall": 0.9807692307692307,
+        "spinach_f1": 0.9714285714285714,
+        "per_class": {
+          "Purslane": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 34
+          },
+          "Radish Leaves": {
+            "precision": 1.0,
+            "recall": 0.9285714285714286,
+            "f1": 0.9629629629629629,
+            "support": 28
+          },
+          "Red Amaranth": {
+            "precision": 0.9615384615384616,
+            "recall": 1.0,
+            "f1": 0.9803921568627451,
+            "support": 50
+          },
+          "Spinach": {
+            "precision": 0.9622641509433962,
+            "recall": 0.9807692307692307,
+            "f1": 0.9714285714285714,
+            "support": 52
+          },
+          "Sweet Pumpkin Leaves": {
+            "precision": 1.0,
+            "recall": 0.972972972972973,
+            "f1": 0.9863013698630136,
+            "support": 37
+          }
+        },
+        "confusion_matrix": [
+          [
+            34,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            26,
+            0,
+            2,
+            0
+          ],
+          [
+            0,
+            0,
+            50,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            51,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            0,
+            36
+          ]
+        ]
+      },
+      "brightness_high": {
+        "accuracy": 0.9800995024875622,
+        "balanced_accuracy": 0.9782001782001781,
+        "macro_precision": 0.984967320261438,
+        "macro_recall": 0.9782001782001781,
+        "macro_f1": 0.9812807129769581,
+        "spinach_precision": 0.9444444444444444,
+        "spinach_recall": 0.9807692307692307,
+        "spinach_f1": 0.9622641509433962,
+        "per_class": {
+          "Purslane": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 34
+          },
+          "Radish Leaves": {
+            "precision": 1.0,
+            "recall": 0.9642857142857143,
+            "f1": 0.9818181818181818,
+            "support": 28
+          },
+          "Red Amaranth": {
+            "precision": 0.9803921568627451,
+            "recall": 1.0,
+            "f1": 0.9900990099009901,
+            "support": 50
+          },
+          "Spinach": {
+            "precision": 0.9444444444444444,
+            "recall": 0.9807692307692307,
+            "f1": 0.9622641509433962,
+            "support": 52
+          },
+          "Sweet Pumpkin Leaves": {
+            "precision": 1.0,
+            "recall": 0.9459459459459459,
+            "f1": 0.9722222222222222,
+            "support": 37
+          }
+        },
+        "confusion_matrix": [
+          [
+            34,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            27,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            50,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            51,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            2,
+            35
+          ]
+        ]
+      },
+      "contrast_shift": {
+        "accuracy": 0.9850746268656716,
+        "balanced_accuracy": 0.9836055836055836,
+        "macro_precision": 0.9884615384615385,
+        "macro_recall": 0.9836055836055836,
+        "macro_f1": 0.9858561878626343,
+        "spinach_precision": 0.9807692307692307,
+        "spinach_recall": 0.9807692307692307,
+        "spinach_f1": 0.9807692307692307,
+        "per_class": {
+          "Purslane": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 34
+          },
+          "Radish Leaves": {
+            "precision": 1.0,
+            "recall": 0.9642857142857143,
+            "f1": 0.9818181818181818,
+            "support": 28
+          },
+          "Red Amaranth": {
+            "precision": 0.9615384615384616,
+            "recall": 1.0,
+            "f1": 0.9803921568627451,
+            "support": 50
+          },
+          "Spinach": {
+            "precision": 0.9807692307692307,
+            "recall": 0.9807692307692307,
+            "f1": 0.9807692307692307,
+            "support": 52
+          },
+          "Sweet Pumpkin Leaves": {
+            "precision": 1.0,
+            "recall": 0.972972972972973,
+            "f1": 0.9863013698630136,
+            "support": 37
+          }
+        },
+        "confusion_matrix": [
+          [
+            34,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            27,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            50,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            51,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            0,
+            36
+          ]
+        ]
+      },
+      "occlusion_cutout": {
+        "accuracy": 0.9850746268656716,
+        "balanced_accuracy": 0.9836055836055836,
+        "macro_precision": 0.9885312615612282,
+        "macro_recall": 0.9836055836055836,
+        "macro_f1": 0.9859294266021514,
+        "spinach_precision": 0.9622641509433962,
+        "spinach_recall": 0.9807692307692307,
+        "spinach_f1": 0.9714285714285714,
+        "per_class": {
+          "Purslane": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 34
+          },
+          "Radish Leaves": {
+            "precision": 1.0,
+            "recall": 0.9642857142857143,
+            "f1": 0.9818181818181818,
+            "support": 28
+          },
+          "Red Amaranth": {
+            "precision": 0.9803921568627451,
+            "recall": 1.0,
+            "f1": 0.9900990099009901,
+            "support": 50
+          },
+          "Spinach": {
+            "precision": 0.9622641509433962,
+            "recall": 0.9807692307692307,
+            "f1": 0.9714285714285714,
+            "support": 52
+          },
+          "Sweet Pumpkin Leaves": {
+            "precision": 1.0,
+            "recall": 0.972972972972973,
+            "f1": 0.9863013698630136,
+            "support": 37
+          }
+        },
+        "confusion_matrix": [
+          [
+            34,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            27,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            50,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            51,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            36
+          ]
+        ]
+      }
+    },
+    "deltas_vs_clean": {
+      "brightness_low": {
+        "delta_accuracy": -0.00497512437810943,
+        "delta_balanced_accuracy": -0.0071428571428571175,
+        "delta_macro_f1": -0.005712414378692854,
+        "delta_spinach_precision": 0.0,
+        "delta_spinach_recall": 0.0,
+        "delta_spinach_f1": 0.0
+      },
+      "brightness_high": {
+        "delta_accuracy": -0.00497512437810943,
+        "delta_balanced_accuracy": -0.005405405405405461,
+        "delta_macro_f1": -0.004648713625193368,
+        "delta_spinach_precision": -0.017819706498951815,
+        "delta_spinach_recall": 0.0,
+        "delta_spinach_f1": -0.009164420485175184
+      },
+      "contrast_shift": {
+        "delta_accuracy": 0.0,
+        "delta_balanced_accuracy": 0.0,
+        "delta_macro_f1": -7.323873951714521e-05,
+        "delta_spinach_precision": 0.018505079825834492,
+        "delta_spinach_recall": 0.0,
+        "delta_spinach_f1": 0.009340659340659307
+      },
+      "occlusion_cutout": {
+        "delta_accuracy": 0.0,
+        "delta_balanced_accuracy": 0.0,
+        "delta_macro_f1": 0.0,
+        "delta_spinach_precision": 0.0,
+        "delta_spinach_recall": 0.0,
+        "delta_spinach_f1": 0.0
+      }
+    }
+  },
+  "exp_b_minus_exp_a_clean_test": {
+    "accuracy": 0.0,
+    "balanced_accuracy": 0.0,
+    "macro_f1": 7.323873951714521e-05,
+    "spinach_f1": -0.009340659340659307
+  }
+}

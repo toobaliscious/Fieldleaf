@@ -1,0 +1,34 @@
+{
+  "experiment": "exp_b_illum_bg_aug",
+  "classes": [
+    "Purslane",
+    "Radish Leaves",
+    "Red Amaranth",
+    "Spinach",
+    "Sweet Pumpkin Leaves"
+  ],
+  "image_size": 224,
+  "mean": [
+    0.485,
+    0.456,
+    0.406
+  ],
+  "std": [
+    0.229,
+    0.224,
+    0.225
+  ],
+  "config_source": "colab_export_from_checkpoint_and_manifest",
+  "scope": "species_classification_only_no_disease_or_edibility_claims",
+  "checkpoint_config": {
+    "seed": 42,
+    "epochs": 15,
+    "batch_size": 32,
+    "lr": 0.0003,
+    "weight_decay": 0.0001,
+    "num_workers": 2,
+    "label_smoothing": 0.05,
+    "use_amp": true,
+    "spinach_class_name": "Spinach"
+  }
+}
