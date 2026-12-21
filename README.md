@@ -124,3 +124,5 @@ H:\FieldLeaf_FYP\
 - **ESP32 hardware prep is unbuilt and untested:** `hardware\firmware\esp32_env_telemetry.ino` has not been compiled, flashed, or bench-tested; `pyserial` is not installed in `.venv` (host `SerialTelemetryBridge` fails non-fatally to `Disconnected`).
 - **Optional HMAC auth hook** (`FIELDLEAF_SENSOR_HMAC_SECRET`) is disabled when no environment secret is configured.
 - **Runtime confidence threshold** (`0.60`) remains an uncalibrated heuristic until validation-calibrated thresholds are formally adopted; the calibration JSON is displayed read-only only.
+#   F i e l d l e a f  
+ 
