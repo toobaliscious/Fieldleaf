@@ -625,3 +625,279 @@ html,
 body {
   overflow-x: clip;
 }
+
+/* Moss botanical kitten mascot & floating companion */
+@keyframes mossBreathe {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2.4px); }
+}
+
+@keyframes mossTailWag {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(6deg); }
+}
+
+@keyframes mossWave {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  35% { transform: rotate(-16deg) translateY(-3px); }
+  70% { transform: rotate(10deg) translateY(-1px); }
+}
+
+@keyframes mossBounceHappy {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-4px) scale(1.03); }
+}
+
+@keyframes mossThinkPulse {
+  0%, 100% { opacity: 0.45; transform: translateY(0); }
+  50% { opacity: 1; transform: translateY(-2px); }
+}
+
+@keyframes mossTalk {
+  0%, 100% { transform: scaleY(0.65); }
+  50% { transform: scaleY(1.25); }
+}
+
+@keyframes mossSleepFloat {
+  0%, 100% { opacity: 0.35; transform: translateY(0); }
+  50% { opacity: 0.9; transform: translateY(-4px); }
+}
+
+@keyframes mossErrorShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-2px); }
+  75% { transform: translateX(2px); }
+}
+
+.moss-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  line-height: 0;
+}
+
+.moss-svg {
+  overflow: visible;
+}
+
+.moss-body,
+.moss-tail,
+.moss-paw-wave,
+.moss-mouth-talk,
+.moss-sprout {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.moss-state-idle .moss-body {
+  animation: mossBreathe 3.8s ease-in-out infinite;
+}
+
+.moss-state-idle .moss-tail {
+  transform-origin: left center;
+  animation: mossTailWag 4.4s ease-in-out infinite;
+}
+
+.moss-state-greeting .moss-paw-wave {
+  transform-origin: bottom center;
+  animation: mossWave 1.1s ease-in-out infinite;
+}
+
+.moss-state-greeting .moss-body {
+  animation: mossBounceHappy 1.6s ease-in-out infinite;
+}
+
+.moss-state-thinking .moss-think-dots {
+  animation: mossThinkPulse 1.4s ease-in-out infinite;
+}
+
+.moss-state-thinking .moss-sprout {
+  transform-origin: bottom center;
+  animation: mossTailWag 1.8s ease-in-out infinite;
+}
+
+.moss-state-answering .moss-mouth-talk {
+  animation: mossTalk 0.42s ease-in-out infinite;
+}
+
+.moss-state-happy .moss-body {
+  animation: mossBounceHappy 1.2s ease-in-out infinite;
+}
+
+.moss-state-happy .moss-sparkle {
+  animation: mossThinkPulse 1.1s ease-in-out infinite;
+}
+
+.moss-state-sleeping .moss-body {
+  animation: mossBreathe 5.4s ease-in-out infinite;
+}
+
+.moss-state-sleeping .moss-zzz {
+  animation: mossSleepFloat 2.8s ease-in-out infinite;
+}
+
+.moss-state-error .moss-body {
+  animation: mossErrorShake 0.45s ease-in-out 2;
+}
+
+.moss-dock {
+  position: fixed;
+  right: 1.35rem;
+  bottom: 1.25rem;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.7rem;
+}
+
+.moss-launcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.48rem;
+  padding: 0.34rem 0.95rem 0.34rem 0.42rem;
+  border-radius: 999px;
+  border: 1px solid #c9c2b2;
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--ink-primary);
+  box-shadow: 0 12px 28px -12px rgba(19, 38, 28, 0.28);
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: 0.86rem;
+  font-weight: 600;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.2s ease;
+}
+
+.moss-launcher:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent-emerald);
+  box-shadow: 0 16px 32px -12px rgba(30, 77, 54, 0.34);
+}
+
+.moss-panel {
+  width: min(370px, calc(100vw - 2rem));
+  max-height: min(560px, calc(100vh - 6.5rem));
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 24px 60px -20px rgba(19, 38, 28, 0.34);
+  overflow: hidden;
+}
+
+.moss-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.75rem 0.9rem;
+  background: linear-gradient(135deg, #f8f5ee 0%, #efeae0 100%);
+  border-bottom: 1px solid var(--border);
+}
+
+.moss-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  background: #fcfaf5;
+}
+
+.moss-bubble {
+  max-width: 90%;
+  padding: 0.62rem 0.82rem;
+  border-radius: 12px;
+  font-size: 0.83rem;
+  line-height: 1.5;
+  display: flex;
+  gap: 0.45rem;
+  align-items: flex-start;
+}
+
+.moss-bubble-bot {
+  align-self: flex-start;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  color: var(--ink-primary);
+  border-bottom-left-radius: 4px;
+}
+
+.moss-bubble-user {
+  align-self: flex-end;
+  background: var(--accent-lime);
+  color: #f8f5ee;
+  border-bottom-right-radius: 4px;
+}
+
+.moss-bubble-error {
+  background: #fff1f2;
+  border-color: #fecdd3;
+  color: #881337;
+}
+
+.moss-starters {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-top: 0.25rem;
+}
+
+.moss-starter-btn {
+  text-align: left;
+  padding: 0.48rem 0.7rem;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: #f5f1e8;
+  color: var(--ink-primary);
+  font-size: 0.78rem;
+  font-family: var(--font-sans);
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.moss-starter-btn:hover {
+  background: #eae4d6;
+  border-color: var(--accent-emerald);
+}
+
+.moss-quick-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.32rem;
+  padding: 0.48rem 0.8rem;
+  background: #f5f1e8;
+  border-top: 1px solid var(--border);
+}
+
+.moss-composer {
+  display: flex;
+  gap: 0.42rem;
+  padding: 0.65rem 0.75rem;
+  background: #ffffff;
+  border-top: 1px solid var(--border);
+}
+
+.moss-footnote {
+  font-size: 0.66rem;
+  color: var(--ink-subtle);
+  text-align: center;
+  padding: 0 0.65rem 0.5rem;
+  background: #ffffff;
+}
+
+@media (max-width: 960px) {
+  .moss-dock {
+    right: 0.85rem;
+    bottom: 0.85rem;
+  }
+  .moss-launcher-label {
+    display: none;
+  }
+  .moss-launcher {
+    padding: 0.25rem;
+  }
+}

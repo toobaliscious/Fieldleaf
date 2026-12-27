@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { ShieldCheck, Lock, UserPlus, LogIn, Sparkles } from 'lucide-react'
+import { ShieldCheck, Lock, UserPlus, LogIn, Sparkles, Eye, EyeOff, Info } from 'lucide-react'
 import { api, type AuthState } from '../api'
 import { BotanicalMark } from '../components/BotanicalMark'
 
@@ -9,7 +9,7 @@ function getLocalGreeting(): string {
   if (hr >= 5 && hr < 12) return 'Good morning'
   if (hr >= 12 && hr < 17) return 'Good afternoon'
   if (hr >= 17 && hr < 21) return 'Good evening'
-  return 'Late-evening session'
+  return 'Good night'
 }
 
 export function AuthPage({
@@ -24,6 +24,8 @@ export function AuthPage({
   const [role, setRole] = useState<'researcher' | 'viewer'>('researcher')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [showPassword, setShowPassword] = useState(false)
+  const [showResetNotice, setShowResetNotice] = useState(false)
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
@@ -311,21 +313,85 @@ export function AuthPage({
             </div>
 
             <div>
-              <label className="field-label" htmlFor="fl-pw">
-                Password
-              </label>
-              <input
-                id="fl-pw"
-                className="input"
-                type="password"
-                autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-                required
-                minLength={mode === 'register' ? 8 : 1}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder={mode === 'register' ? 'Minimum 8 characters' : 'Enter your password'}
-              />
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '0.35rem' }}>
+                <label className="field-label" htmlFor="fl-pw" style={{ marginBottom: 0 }}>
+                  Password
+                </label>
+                {mode === 'login' && (
+                  <button
+                    type="button"
+                    className="btn-ghost"
+                    onClick={() => setShowResetNotice((v) => !v)}
+                    style={{
+                      border: 'none',
+                      padding: 0,
+                      fontSize: '0.75rem',
+                      color: '#2a7b6f',
+                      cursor: 'pointer',
+                      fontWeight: 500,
+                      background: 'transparent',
+                    }}
+                  >
+                    Forgot password?
+                  </button>
+                )}
+              </div>
+              <div style={{ position: 'relative' }}>
+                <input
+                  id="fl-pw"
+                  className="input"
+                  style={{ paddingRight: '2.6rem' }}
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                  required
+                  minLength={mode === 'register' ? 8 : 1}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder={mode === 'register' ? 'Minimum 8 characters' : 'Enter your password'}
+                />
+                <button
+                  type="button"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-pressed={showPassword}
+                  onClick={() => setShowPassword((v) => !v)}
+                  style={{
+                    position: 'absolute',
+                    right: '0.45rem',
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                    border: 'none',
+                    background: 'transparent',
+                    color: '#4b5d52',
+                    cursor: 'pointer',
+                    padding: '0.3rem',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    borderRadius: '6px',
+                  }}
+                >
+                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
             </div>
+
+            {mode === 'register' && (
+              <div className="ivory-note" style={{ fontSize: '0.77rem', display: 'flex', gap: '0.48rem', alignItems: 'flex-start' }}>
+                <Info size={14} style={{ flexShrink: 0, color: '#a16207', marginTop: '2px' }} />
+                <span>
+                  <strong>Local guarded signup:</strong> Accounts are stored locally in SQLite with no email verification. Admin role promotion and external cloud account approval are pending/disabled in this local viva build.
+                </span>
+              </div>
+            )}
+
+            {mode === 'login' && showResetNotice && (
+              <div className="ivory-note" role="status" style={{ fontSize: '0.77rem', display: 'flex', gap: '0.48rem', alignItems: 'flex-start', borderLeftColor: '#a16207' }}>
+                <Info size={14} style={{ flexShrink: 0, color: '#a16207', marginTop: '2px' }} />
+                <span>
+                  <strong>Password reset pending:</strong> This local SQLite demo has no SMTP/email reset service. Ask the local workspace administrator to manage account access safely.
+                </span>
+              </div>
+            )}
 
             {error && (
               <motion.div

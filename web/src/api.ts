@@ -185,6 +185,12 @@ export interface SensorResponse {
   history: SensorReading[]
 }
 
+export interface AssistantResponse {
+  reply: string
+  mode: 'gemini-live' | 'grounded-faq' | 'guarded-refusal'
+  notice?: string
+}
+
 async function req<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, {
     credentials: 'include',
@@ -258,6 +264,12 @@ export const api = {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ mode, ...(serial_port !== undefined ? { serial_port } : {}) }),
+    }),
+  askAssistant: (message: string) =>
+    req<AssistantResponse>('/api/assistant', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message }),
     }),
 }
 

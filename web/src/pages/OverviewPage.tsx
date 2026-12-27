@@ -43,7 +43,7 @@ function getLocalGreeting(): { label: string; invite: string } {
     }
   }
   return {
-    label: 'Working late',
+    label: 'Good night',
     invite: 'Welcome back to the quiet lab — pick up any leaf or experiment right where you left off.',
   }
 }
@@ -58,13 +58,18 @@ export function OverviewPage({ onNavigate }: { onNavigate: (page: string) => voi
   const [error, setError] = useState<string | null>(null)
   const greeting = getLocalGreeting()
 
-  useEffect(() => {
+  const loadOverview = () => {
+    setError(null)
     Promise.all([api.overview(), api.gallery(6)])
       .then(([ov, gal]) => {
         setOverview(ov)
         setGallery(gal.classes)
       })
       .catch((e) => setError(e instanceof Error ? e.message : 'Failed to load overview.'))
+  }
+
+  useEffect(() => {
+    loadOverview()
   }, [])
 
   function openClass(cls: GalleryClass) {
@@ -74,11 +79,35 @@ export function OverviewPage({ onNavigate }: { onNavigate: (page: string) => voi
   }
 
   if (error) {
-    return <div className="panel" style={{ color: '#881337', background: '#fff1f2' }}>{error}</div>
+    return (
+      <div
+        className="panel"
+        role="alert"
+        style={{
+          color: '#881337',
+          background: '#fff1f2',
+          borderColor: '#fecdd3',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: '0.75rem',
+        }}
+      >
+        <span>{error}</span>
+        <button type="button" className="btn btn-secondary" onClick={loadOverview}>
+          Retry
+        </button>
+      </div>
+    )
   }
 
   if (!overview) {
-    return <div className="muted">Loading botanical laboratory overview…</div>
+    return (
+      <div className="panel muted" role="status" style={{ padding: '2rem', textAlign: 'center' }}>
+        Loading botanical laboratory overview…
+      </div>
+    )
   }
 
   const activeSample =

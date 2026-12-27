@@ -17,6 +17,7 @@ import {
 import { api, type AuthState, type SensorResponse } from './api'
 import { BotanicalMark } from './components/BotanicalMark'
 import { IntroLoader } from './components/IntroLoader'
+import { MossAssistant } from './components/MossAssistant'
 import { AuthPage } from './pages/AuthPage'
 import { OverviewPage } from './pages/OverviewPage'
 import { IdentifyPage } from './pages/IdentifyPage'
@@ -323,6 +324,11 @@ export default function App() {
             </main>
           </div>
         </div>
+      )}
+
+      {/* Moss botanical kitten companion (authenticated workspace) */}
+      {authChecked && auth.authenticated && (
+        <MossAssistant onNavigate={setPage} />
       )}
 
       {/* Toast notifications */}
