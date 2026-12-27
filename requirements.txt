@@ -1,0 +1,17 @@
+# Core deep learning & image processing
+torch>=2.2.0
+torchvision>=0.17.0
+pillow>=10.0.0
+
+# Editorial web studio backend (Starlette + Uvicorn + signed cookies)
+starlette>=0.38.0
+uvicorn>=0.30.0
+itsdangerous>=2.1.0
+python-multipart>=0.0.9
+
+# Fallback Streamlit research dashboard & charts
+streamlit>=1.35.0
+plotly>=5.20.0
+
+# Optional: physical ESP32 USB-Serial telemetry bridge (untested bench prep)
+# pyserial>=3.5
