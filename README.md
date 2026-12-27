@@ -72,28 +72,29 @@ Authentic read-only benchmark outputs stored in:
 
 Build the React/Vite frontend (required after changes under `web/src/`):
 
-```powershell
-npm --prefix H:\FieldLeaf_FYP\web run build
+```bash
+npm --prefix web ci
+npm --prefix web run build
 ```
 
 Launch the Starlette + Uvicorn server (serves both `/api/*` and the built `web/dist/` SPA):
 
-```powershell
-H:\FieldLeaf_FYP\.venv\Scripts\python.exe -m uvicorn src.web.api:app --host 127.0.0.1 --port 8000
+```bash
+python -m uvicorn src.web.api:app --host 127.0.0.1 --port 8000
 ```
 
 Open `http://127.0.0.1:8000`. Routes inside the studio: **Discover**, **Identify**, **External Photo Lab**, **Experiments**, **Research Library**, and **Environment**.
 
 ### Fallback UI — Streamlit Research Dashboard
 
-```powershell
-H:\FieldLeaf_FYP\.venv\Scripts\python.exe -m streamlit run H:\FieldLeaf_FYP\src\app\dashboard.py
+```bash
+python -m streamlit run src/app/dashboard.py
 ```
 
 ### Read-Only External Evaluation Harness
 
-```powershell
-H:\FieldLeaf_FYP\.venv\Scripts\python.exe scripts\eval_external.py
+```bash
+python scripts/eval_external.py
 ```
 
 ---
@@ -113,45 +114,45 @@ H:\FieldLeaf_FYP\.venv\Scripts\python.exe scripts\eval_external.py
 ## Directory Map
 
 ```text
-H:\FieldLeaf_FYP\
-├── .streamlit\config.toml            # Botanical light theme for Streamlit fallback
-├── Dataset\                          # Preserved raw images & split_manifest_seed42.json (gitignored)
-├── docs\demo_and_viva_checklist.md   # Live demo script & viva checklist
-├── hardware\
-│   ├── firmware\esp32_env_telemetry.ino   # UNBUILT / UNTESTED ESP32 telemetry sketch
-│   └── wiring\pinout_and_safety.md        # UNBUILT / UNTESTED wiring & safety notes
-├── models\
-│   ├── exp_a_ordinary_aug\           # best_model.pt (gitignored) + model_config.json (tracked)
-│   └── exp_b_illum_bg_aug\           # best_model.pt (gitignored) + model_config.json (tracked)
-├── outputs\
-│   ├── experiments_seed42\           # comparison_exp_a_vs_exp_b.json + calibration_and_bootstrap_seed42.json
-│   └── session_logs\                 # Runtime SQLite DBs & CSV exports (gitignored)
-├── scripts\
+Fieldleaf/
+├── .streamlit/config.toml            # Botanical light theme for Streamlit fallback
+├── Dataset/                          # Preserved raw images & split_manifest_seed42.json (gitignored)
+├── docs/demo_and_viva_checklist.md   # Live demo script & viva checklist
+├── hardware/
+│   ├── firmware/esp32_env_telemetry.ino   # UNBUILT / UNTESTED ESP32 telemetry sketch
+│   └── wiring/pinout_and_safety.md        # UNBUILT / UNTESTED wiring & safety notes
+├── models/
+│   ├── exp_a_ordinary_aug/           # best_model.pt (gitignored) + model_config.json (tracked)
+│   └── exp_b_illum_bg_aug/           # best_model.pt (gitignored) + model_config.json (tracked)
+├── outputs/
+│   ├── experiments_seed42/           # comparison_exp_a_vs_exp_b.json + calibration_and_bootstrap_seed42.json
+│   └── session_logs/                 # Runtime SQLite DBs & CSV exports (gitignored)
+├── scripts/
 │   └── eval_external.py              # External eval + SHA-256 / 8×8 dHash overlap harness
-├── src\
-│   ├── app\dashboard.py              # Streamlit fallback dashboard
-│   ├── auth\                         # SQLiteAuthStore (PBKDF2, lockout, RBAC)
-│   ├── hardware\                     # HAL states, simulated sensor, serial bridge
-│   ├── inference\                    # Predictor, A/B comparator & OOD detector
-│   ├── models\                       # Safe weights_only checkpoint loader
-│   ├── security\                     # Upload, path, HMAC hook & CSV sanitization
-│   ├── storage\                      # Parameterized SQLiteSessionStore + CSV export
-│   └── web\api.py                    # Starlette REST API & static SPA server
-├── web\                              # React 19 + TypeScript + Vite editorial botanical studio
-└── tests\                            # 53 unit tests covering Phases 2–13
+├── src/
+│   ├── app/dashboard.py              # Streamlit fallback dashboard
+│   ├── auth/                         # SQLiteAuthStore (PBKDF2, lockout, RBAC)
+│   ├── hardware/                     # HAL states, simulated sensor, serial bridge
+│   ├── inference/                    # Predictor, A/B comparator & OOD detector
+│   ├── models/                       # Safe weights_only checkpoint loader
+│   ├── security/                     # Upload, path, HMAC hook & CSV sanitization
+│   ├── storage/                      # Parameterized SQLiteSessionStore + CSV export
+│   └── web/api.py                    # Starlette REST API & static SPA server
+├── web/                              # React 19 + TypeScript + Vite editorial botanical studio
+└── tests/                            # 53 unit tests covering Phases 2–13
 ```
 
 ---
 
 ## Verification Commands
 
-```powershell
+```bash
 # Syntax check
-H:\FieldLeaf_FYP\.venv\Scripts\python.exe -m py_compile src\app\dashboard.py src\web\api.py
+python -m py_compile src/app/dashboard.py src/web/api.py
 
 # Full unit test suite (53 tests)
-H:\FieldLeaf_FYP\.venv\Scripts\python.exe -m unittest discover -s tests -v
+python -m unittest discover -s tests -v
 
 # Frontend production build
-npm --prefix H:\FieldLeaf_FYP\web run build
+npm --prefix web run build
 ```
