@@ -137,7 +137,7 @@ export default function App() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 0.18 }}
+                transition={{ duration: 0.15 }}
                 aria-hidden="true"
                 onClick={() => setMobileOpen(false)}
               />
@@ -277,10 +277,10 @@ export default function App() {
               <AnimatePresence mode="wait">
                 <motion.div
                   key={page}
-                  initial={{ opacity: 0, y: 10 }}
+                  initial={{ opacity: 0, y: 4 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.24, ease: 'easeOut' }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.16, ease: 'easeOut' }}
                 >
                   {page === 'overview' && <OverviewPage onNavigate={setPage} />}
                   {page === 'identify' && (

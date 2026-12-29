@@ -291,7 +291,7 @@ export function OverviewPage({ onNavigate }: { onNavigate: (page: string) => voi
               transition={{ delay: i * 0.06, duration: 0.35 }}
             >
               {cls.samples[0] ? (
-                <img src={cls.samples[0].url} alt={`${cls.class} field sample`} loading="lazy" />
+                <img src={cls.samples[0].url} alt={`${cls.class} field sample`} loading="lazy" decoding="async" />
               ) : (
                 <div style={{ height: '185px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#4b5d52', background: '#efeae0' }}>
                   No preview available
@@ -372,12 +372,12 @@ export function OverviewPage({ onNavigate }: { onNavigate: (page: string) => voi
                     <img
                       src={activeSample.url}
                       alt={selectedClass.class}
+                      decoding="async"
                       style={{
                         maxWidth: zoomed ? 'none' : '100%',
                         width: zoomed ? '165%' : 'auto',
                         maxHeight: zoomed ? 'none' : '50vh',
                         objectFit: 'contain',
-                        transition: 'width 0.25s ease',
                         display: 'block',
                       }}
                     />

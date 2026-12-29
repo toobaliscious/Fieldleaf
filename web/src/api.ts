@@ -70,6 +70,8 @@ export interface PredictResponse {
   low_confidence_threshold: number
   confidence_threshold_note: string
   is_ood: boolean
+  abstained?: boolean
+  status_badge?: string
   display_label: string
   abstention_message: string
   ood_mode: string
