@@ -341,7 +341,14 @@ export function ExternalLabPage() {
               </motion.div>
             )}
 
-            {!loading && result && (
+            {!loading && result && (() => {
+              const isAbstained = Boolean(
+                result.abstained || result.is_ood || result.low_confidence_warning,
+              )
+              const abstentionMsg =
+                result.abstention_message ||
+                "Unable to identify reliably — this image may be outside FieldLeaf's supported classes."
+              return (
               <motion.div
                 key="result"
                 initial={{ opacity: 0, y: 10 }}
@@ -349,9 +356,9 @@ export function ExternalLabPage() {
                 style={{ display: 'flex', flexDirection: 'column', gap: '0.95rem' }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
-                  <span className={`badge ${result.is_ood ? 'badge-amber' : 'badge-lime'}`}>
-                    {result.is_ood ? <AlertTriangle size={12} /> : <CheckCircle2 size={12} />}
-                    {result.is_ood ? 'Abstained / Check Manually' : 'Probe complete'}
+                  <span className={`badge ${isAbstained ? 'badge-amber' : 'badge-lime'}`}>
+                    {isAbstained ? <AlertTriangle size={12} /> : <CheckCircle2 size={12} />}
+                    {isAbstained ? 'Unpredicted / Outside Supported Classes' : 'Probe complete'}
                   </span>
                   <span className="badge mono">
                     <Clock size={12} /> {result.inference_time_ms.toFixed(0)} ms
@@ -366,32 +373,36 @@ export function ExternalLabPage() {
 
                 <div>
                   <div className="muted" style={{ fontSize: '0.78rem' }}>
-                    {result.is_ood ? 'Abstention Status' : 'Top-1 Softmax Label (Unverified)'}
+                    {isAbstained ? 'Abstention Status' : 'Top-1 Softmax Label (Unverified)'}
                   </div>
                   <div
                     className="serif"
                     style={{
-                      fontSize: result.is_ood ? '1.5rem' : '1.95rem',
+                      fontSize: isAbstained ? '1.5rem' : '1.95rem',
                       fontWeight: 600,
-                      color: result.is_ood ? '#a16207' : '#1e4d36',
+                      color: isAbstained ? '#a16207' : '#1e4d36',
                       lineHeight: 1.15,
                     }}
                   >
-                    {result.is_ood ? result.display_label : result.predicted_class}
+                    {isAbstained ? 'Unpredicted / Outside Supported Classes' : result.predicted_class}
                   </div>
-                  <div className="mono" style={{ fontSize: '0.95rem', marginTop: '0.15rem' }}>
-                    {result.confidence_pct.toFixed(2)}% softmax confidence
-                  </div>
-                  {top1MarginPct !== null && (
-                    <div className="subtle mono" style={{ fontSize: '0.76rem' }}>
-                      Top-1 vs Top-2 margin: +{top1MarginPct.toFixed(2)} pts
-                    </div>
+                  {!isAbstained && (
+                    <>
+                      <div className="mono" style={{ fontSize: '0.95rem', marginTop: '0.15rem' }}>
+                        {result.confidence_pct.toFixed(2)}% softmax confidence
+                      </div>
+                      {top1MarginPct !== null && (
+                        <div className="subtle mono" style={{ fontSize: '0.76rem' }}>
+                          Top-1 vs Top-2 margin: +{top1MarginPct.toFixed(2)} pts
+                        </div>
+                      )}
+                    </>
                   )}
                 </div>
 
-                {(result.is_ood || result.low_confidence_warning) && (
+                {isAbstained && (
                   <div
-                    role="status"
+                    role="alert"
                     style={{
                       background: '#fef9c3',
                       border: '1px solid #fde047',
@@ -404,40 +415,38 @@ export function ExternalLabPage() {
                     }}
                   >
                     <AlertTriangle size={16} style={{ flexShrink: 0, marginTop: '2px' }} />
-                    <span>
-                      {result.is_ood
-                        ? result.abstention_message
-                        : `Low confidence (below ${(result.low_confidence_threshold * 100).toFixed(0)}%). Please verify manually — this threshold is an uncalibrated heuristic.`}
-                    </span>
+                    <span>{abstentionMsg}</span>
                   </div>
                 )}
 
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                  <div className="mono muted" style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-                    5-Class Softmax Distribution
-                  </div>
-                  {sortedProbs.map((p, idx) => (
-                    <div key={p.class}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem', marginBottom: '0.18rem' }}>
-                        <span style={{ fontWeight: idx === 0 ? 700 : 500 }}>{p.class}</span>
-                        <span className="mono">{p.probability_pct.toFixed(2)}%</span>
-                      </div>
-                      <div style={{ height: '7px', borderRadius: '99px', background: '#efeae0', overflow: 'hidden' }}>
-                        <div
-                          style={{
-                            width: `${Math.max(0.5, p.probability_pct)}%`,
-                            height: '100%',
-                            borderRadius: '99px',
-                            background:
-                              idx === 0
-                                ? 'linear-gradient(90deg, #1e4d36, #2e6f4e)'
-                                : 'rgba(42, 123, 111, 0.45)',
-                          }}
-                        />
-                      </div>
+                {!isAbstained && (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                    <div className="mono muted" style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+                      5-Class Softmax Distribution
                     </div>
-                  ))}
-                </div>
+                    {sortedProbs.map((p, idx) => (
+                      <div key={p.class}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem', marginBottom: '0.18rem' }}>
+                          <span style={{ fontWeight: idx === 0 ? 700 : 500 }}>{p.class}</span>
+                          <span className="mono">{p.probability_pct.toFixed(2)}%</span>
+                        </div>
+                        <div style={{ height: '7px', borderRadius: '99px', background: '#efeae0', overflow: 'hidden' }}>
+                          <div
+                            style={{
+                              width: `${Math.max(0.5, p.probability_pct)}%`,
+                              height: '100%',
+                              borderRadius: '99px',
+                              background:
+                                idx === 0
+                                  ? 'linear-gradient(90deg, #1e4d36, #2e6f4e)'
+                                  : 'rgba(42, 123, 111, 0.45)',
+                            }}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
 
                 <div>
                   <button
@@ -447,28 +456,64 @@ export function ExternalLabPage() {
                     aria-expanded={showTechDetails}
                     onClick={() => setShowTechDetails((open) => !open)}
                   >
-                    <span>OOD fallback &amp; ground-truth guardrails</span>
+                    <span>
+                      {isAbstained
+                        ? 'Raw 5-class probabilities, margin & OOD fallback (unverified)'
+                        : 'OOD fallback & ground-truth guardrails'}
+                    </span>
                     <ChevronDown
                       size={14}
                       style={{
                         color: '#4b5d52',
                         transform: showTechDetails ? 'rotate(180deg)' : 'rotate(0deg)',
-                        transition: 'transform 0.2s ease',
+                        transition: 'transform 0.18s ease-out',
                       }}
                     />
                   </button>
                   <AnimatePresence initial={false}>
                     {showTechDetails && (
                       <motion.div
-                        initial={{ opacity: 0, height: 0 }}
-                        animate={{ opacity: 1, height: 'auto' }}
-                        exit={{ opacity: 0, height: 0 }}
-                        style={{ overflow: 'hidden', marginTop: '0.4rem' }}
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.16 }}
+                        style={{ marginTop: '0.45rem', display: 'flex', flexDirection: 'column', gap: '0.55rem' }}
                       >
+                        {isAbstained && (
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+                            <div className="subtle mono" style={{ fontSize: '0.74rem' }}>
+                              Top-1 raw softmax: {result.confidence_pct.toFixed(2)}%
+                              {top1MarginPct !== null && (
+                                <> · Top-1 vs Top-2 margin: +{top1MarginPct.toFixed(2)} pts</>
+                              )}
+                            </div>
+                            {sortedProbs.map((p) => (
+                              <div key={p.class}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', marginBottom: '0.15rem' }}>
+                                  <span style={{ color: '#4b5d52' }}>{p.class}</span>
+                                  <span className="mono">{p.probability_pct.toFixed(2)}%</span>
+                                </div>
+                                <div style={{ height: '6px', borderRadius: '99px', background: '#efeae0', overflow: 'hidden' }}>
+                                  <div
+                                    style={{
+                                      width: `${Math.max(0.5, p.probability_pct)}%`,
+                                      height: '100%',
+                                      borderRadius: '99px',
+                                      background: 'rgba(161, 98, 7, 0.55)',
+                                    }}
+                                  />
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        )}
                         <div className="ivory-note" style={{ fontSize: '0.76rem' }}>
                           <strong>Mode:</strong> <code>{result.ood_mode}</code> — {result.ood_note}
                           {result.energy_score !== null && (
                             <> · energy=<code>{result.energy_score.toFixed(2)}</code></>
+                          )}
+                          {result.max_cosine_similarity !== null && (
+                            <> · max_cos=<code>{result.max_cosine_similarity.toFixed(3)}</code></>
                           )}
                           <br />
                           <strong>Provenance:</strong> High softmax does not prove in-distribution
@@ -479,7 +524,8 @@ export function ExternalLabPage() {
                   </AnimatePresence>
                 </div>
               </motion.div>
-            )}
+              )
+            })()}
           </AnimatePresence>
         </section>
       </div>

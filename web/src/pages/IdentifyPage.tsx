@@ -94,7 +94,13 @@ export function IdentifyPage({
       const pred = await api.predict(file, experiment, device)
       setResult(pred)
       setGroundTruth('')
-      onToast(`Classified as ${pred.predicted_class} (${pred.confidence_pct.toFixed(1)}%)`)
+      const isAbstained = Boolean(pred.abstained || pred.is_ood || pred.low_confidence_warning)
+      onToast(
+        isAbstained
+          ? 'Unpredicted / Outside Supported Classes — unable to identify reliably.'
+          : `Classified as ${pred.predicted_class} (${pred.confidence_pct.toFixed(1)}%)`,
+        isAbstained ? 'err' : 'ok',
+      )
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Inference failed.')
     } finally {
@@ -387,7 +393,14 @@ export function IdentifyPage({
               </motion.div>
             )}
 
-            {!loading && result && (
+            {!loading && result && (() => {
+              const isAbstained = Boolean(
+                result.abstained || result.is_ood || result.low_confidence_warning,
+              )
+              const abstentionMsg =
+                result.abstention_message ||
+                "Unable to identify reliably — this image may be outside FieldLeaf's supported classes."
+              return (
               <motion.div
                 key="result"
                 initial={{ opacity: 0, y: 12 }}
@@ -397,9 +410,9 @@ export function IdentifyPage({
               >
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '0.4rem' }}>
-                    <span className={`badge ${result.is_ood ? 'badge-amber' : 'badge-lime'}`}>
-                      {result.is_ood ? <AlertTriangle size={12} /> : <CheckCircle2 size={12} />}
-                      {result.is_ood ? 'Abstained / Check Manually' : 'Prediction ready'}
+                    <span className={`badge ${isAbstained ? 'badge-amber' : 'badge-lime'}`}>
+                      {isAbstained ? <AlertTriangle size={12} /> : <CheckCircle2 size={12} />}
+                      {isAbstained ? 'Unpredicted / Outside Supported Classes' : 'Prediction ready'}
                     </span>
                     <span className="badge mono">
                       <Clock size={12} /> {result.inference_time_ms.toFixed(0)} ms
@@ -409,155 +422,163 @@ export function IdentifyPage({
                     </span>
                   </div>
                   <div className="muted" style={{ fontSize: '0.8rem' }}>
-                    {result.is_ood ? 'Abstention Status' : 'Top-1 Predicted Species'}
+                    {isAbstained ? 'Abstention Status' : 'Top-1 Predicted Species'}
                   </div>
                   <div
                     className="serif"
                     style={{
-                      fontSize: result.is_ood ? '1.65rem' : '2.2rem',
+                      fontSize: isAbstained ? '1.65rem' : '2.2rem',
                       fontWeight: 600,
-                      color: result.is_ood ? '#a16207' : '#1e4d36',
+                      color: isAbstained ? '#a16207' : '#1e4d36',
                       lineHeight: 1.15,
                     }}
                   >
-                    {result.is_ood ? result.display_label : result.predicted_class}
+                    {isAbstained ? 'Unpredicted / Outside Supported Classes' : result.predicted_class}
                   </div>
-                  <div className="mono" style={{ fontSize: '1.05rem', color: '#13261c', marginTop: '0.2rem' }}>
-                    {result.confidence_pct.toFixed(2)}% softmax confidence
-                  </div>
-                  {top1MarginPct !== null && (
-                    <div className="subtle mono" style={{ fontSize: '0.78rem', marginTop: '0.18rem' }}>
-                      Top-1 vs Top-2 margin: +{top1MarginPct.toFixed(2)} pts
-                    </div>
+                  {!isAbstained && (
+                    <>
+                      <div className="mono" style={{ fontSize: '1.05rem', color: '#13261c', marginTop: '0.2rem' }}>
+                        {result.confidence_pct.toFixed(2)}% softmax confidence
+                      </div>
+                      {top1MarginPct !== null && (
+                        <div className="subtle mono" style={{ fontSize: '0.78rem', marginTop: '0.18rem' }}>
+                          Top-1 vs Top-2 margin: +{top1MarginPct.toFixed(2)} pts
+                        </div>
+                      )}
+                    </>
                   )}
                 </div>
 
-                {result.is_ood && (
-                  <>
-                    <div
-                      style={{
-                        background: '#fef9c3',
-                        border: '1px solid #fde047',
-                        borderRadius: '10px',
-                        padding: '0.75rem 0.95rem',
-                        color: '#713f12',
-                        fontSize: '0.84rem',
-                        display: 'flex',
-                        gap: '0.55rem',
-                      }}
-                    >
-                      <AlertTriangle size={16} style={{ flexShrink: 0, marginTop: '2px' }} />
-                      <span>{result.abstention_message}</span>
-                    </div>
-                    <div className="ivory-note" style={{ fontSize: '0.78rem' }}>
-                      <strong>OOD Check Mode:</strong> <code>{result.ood_mode}</code> — {result.ood_note}
-                      {result.energy_score !== null && (
-                        <> · energy=<code>{result.energy_score.toFixed(2)}</code></>
-                      )}
-                    </div>
-                  </>
-                )}
-
-                {result.low_confidence_warning && !result.is_ood && (
+                {isAbstained && (
                   <div
+                    role="alert"
                     style={{
                       background: '#fef9c3',
                       border: '1px solid #fde047',
                       borderRadius: '10px',
-                      padding: '0.7rem 0.9rem',
+                      padding: '0.75rem 0.95rem',
                       color: '#713f12',
-                      fontSize: '0.83rem',
+                      fontSize: '0.84rem',
                       display: 'flex',
                       gap: '0.55rem',
                     }}
                   >
                     <AlertTriangle size={16} style={{ flexShrink: 0, marginTop: '2px' }} />
-                    <span>
-                      Low confidence (below {(result.low_confidence_threshold * 100).toFixed(0)}%).
-                      Please verify manually — this threshold is an uncalibrated heuristic.
-                    </span>
+                    <span>{abstentionMsg}</span>
                   </div>
                 )}
 
-                {/* Progressive animated probability bars */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.58rem' }}>
-                  <div className="mono muted" style={{ fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-                    All 5 Class Probabilities
-                  </div>
-                  {sortedProbs.map((p, idx) => {
-                    const isTop = idx === 0
-                    return (
-                      <div key={p.class}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.84rem', marginBottom: '0.22rem' }}>
-                          <span style={{ fontWeight: isTop ? 700 : 500, color: isTop ? '#13261c' : '#4b5d52' }}>
-                            {p.class}
-                          </span>
-                          <span className="mono" style={{ color: isTop ? '#1e4d36' : '#4b5d52' }}>
-                            {p.probability_pct.toFixed(2)}%
-                          </span>
-                        </div>
-                        <div style={{ height: '8px', borderRadius: '99px', background: '#efeae0', overflow: 'hidden' }}>
-                          <motion.div
-                            initial={{ width: 0 }}
-                            animate={{ width: `${Math.max(0.5, p.probability_pct)}%` }}
-                            transition={{ duration: 0.55, delay: idx * 0.06, ease: 'easeOut' }}
-                            style={{
-                              height: '100%',
-                              borderRadius: '99px',
-                              background: isTop
-                                ? 'linear-gradient(90deg, #1e4d36, #2e6f4e)'
-                                : 'rgba(42, 123, 111, 0.45)',
-                            }}
-                          />
-                        </div>
-                      </div>
-                    )
-                  })}
-                </div>
-
-                {/* Subtle expandable technical diagnostics when not flagged OOD */}
-                {!result.is_ood && (
-                  <div>
-                    <button
-                      type="button"
-                      className="disclosure-toggle"
-                      style={{ padding: '0.55rem 0.85rem', fontSize: '0.78rem' }}
-                      aria-expanded={showTechDetails}
-                      onClick={() => setShowTechDetails((open) => !open)}
-                    >
-                      <span>Technical diagnostics (OOD fallback &amp; energy)</span>
-                      <ChevronDown
-                        size={15}
-                        style={{
-                          color: '#4b5d52',
-                          transform: showTechDetails ? 'rotate(180deg)' : 'rotate(0deg)',
-                          transition: 'transform 0.2s ease',
-                        }}
-                      />
-                    </button>
-                    <AnimatePresence initial={false}>
-                      {showTechDetails && (
-                        <motion.div
-                          initial={{ opacity: 0, height: 0 }}
-                          animate={{ opacity: 1, height: 'auto' }}
-                          exit={{ opacity: 0, height: 0 }}
-                          transition={{ duration: 0.2 }}
-                          style={{ overflow: 'hidden', marginTop: '0.45rem' }}
-                        >
-                          <div className="ivory-note" style={{ fontSize: '0.77rem' }}>
-                            <strong>OOD Check Mode:</strong> <code>{result.ood_mode}</code> — {result.ood_note}
-                            {result.energy_score !== null && (
-                              <> · energy=<code>{result.energy_score.toFixed(2)}</code></>
-                            )}
-                            {result.max_cosine_similarity !== null && (
-                              <> · max_cos=<code>{result.max_cosine_similarity.toFixed(3)}</code></>
-                            )}
+                {/* When abstained, raw 5-class probabilities & margin live in secondary disclosure */}
+                {!isAbstained ? (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.58rem' }}>
+                    <div className="mono muted" style={{ fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+                      All 5 Class Probabilities
+                    </div>
+                    {sortedProbs.map((p, idx) => {
+                      const isTop = idx === 0
+                      return (
+                        <div key={p.class}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.84rem', marginBottom: '0.22rem' }}>
+                            <span style={{ fontWeight: isTop ? 700 : 500, color: isTop ? '#13261c' : '#4b5d52' }}>
+                              {p.class}
+                            </span>
+                            <span className="mono" style={{ color: isTop ? '#1e4d36' : '#4b5d52' }}>
+                              {p.probability_pct.toFixed(2)}%
+                            </span>
                           </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
+                          <div style={{ height: '8px', borderRadius: '99px', background: '#efeae0', overflow: 'hidden' }}>
+                            <motion.div
+                              initial={{ width: 0 }}
+                              animate={{ width: `${Math.max(0.5, p.probability_pct)}%` }}
+                              transition={{ duration: 0.4, delay: idx * 0.04, ease: 'easeOut' }}
+                              style={{
+                                height: '100%',
+                                borderRadius: '99px',
+                                background: isTop
+                                  ? 'linear-gradient(90deg, #1e4d36, #2e6f4e)'
+                                  : 'rgba(42, 123, 111, 0.45)',
+                              }}
+                            />
+                          </div>
+                        </div>
+                      )
+                    })}
                   </div>
-                )}
+                ) : null}
+
+                {/* Secondary disclosure: raw scores when abstained + OOD diagnostics */}
+                <div>
+                  <button
+                    type="button"
+                    className="disclosure-toggle"
+                    style={{ padding: '0.55rem 0.85rem', fontSize: '0.78rem' }}
+                    aria-expanded={showTechDetails}
+                    onClick={() => setShowTechDetails((open) => !open)}
+                  >
+                    <span>
+                      {isAbstained
+                        ? 'Raw 5-class probabilities, margin & OOD diagnostics (unverified)'
+                        : 'Technical diagnostics (OOD fallback & energy)'}
+                    </span>
+                    <ChevronDown
+                      size={15}
+                      style={{
+                        color: '#4b5d52',
+                        transform: showTechDetails ? 'rotate(180deg)' : 'rotate(0deg)',
+                        transition: 'transform 0.18s ease-out',
+                      }}
+                    />
+                  </button>
+                  <AnimatePresence initial={false}>
+                    {showTechDetails && (
+                      <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.16 }}
+                        style={{ marginTop: '0.55rem', display: 'flex', flexDirection: 'column', gap: '0.6rem' }}
+                      >
+                        {isAbstained && (
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+                            <div className="subtle mono" style={{ fontSize: '0.75rem' }}>
+                              Top-1 raw softmax: {result.confidence_pct.toFixed(2)}%
+                              {top1MarginPct !== null && (
+                                <> · Top-1 vs Top-2 margin: +{top1MarginPct.toFixed(2)} pts</>
+                              )}
+                            </div>
+                            {sortedProbs.map((p) => (
+                              <div key={p.class}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', marginBottom: '0.16rem' }}>
+                                  <span style={{ color: '#4b5d52' }}>{p.class}</span>
+                                  <span className="mono">{p.probability_pct.toFixed(2)}%</span>
+                                </div>
+                                <div style={{ height: '6px', borderRadius: '99px', background: '#efeae0', overflow: 'hidden' }}>
+                                  <div
+                                    style={{
+                                      width: `${Math.max(0.5, p.probability_pct)}%`,
+                                      height: '100%',
+                                      borderRadius: '99px',
+                                      background: 'rgba(161, 98, 7, 0.55)',
+                                    }}
+                                  />
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                        <div className="ivory-note" style={{ fontSize: '0.77rem' }}>
+                          <strong>OOD Check Mode:</strong> <code>{result.ood_mode}</code> — {result.ood_note}
+                          {result.energy_score !== null && (
+                            <> · energy=<code>{result.energy_score.toFixed(2)}</code></>
+                          )}
+                          {result.max_cosine_similarity !== null && (
+                            <> · max_cos=<code>{result.max_cosine_similarity.toFixed(3)}</code></>
+                          )}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
 
                 {/* Manual Ground Truth & Save */}
                 <div style={{ borderTop: '1px solid var(--border)', paddingTop: '1rem', display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
@@ -613,7 +634,8 @@ export function IdentifyPage({
                   )}
                 </div>
               </motion.div>
-            )}
+              )
+            })()}
           </AnimatePresence>
         </div>
       </div>

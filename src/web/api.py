@@ -43,6 +43,7 @@ from src.hardware.hal import (
 )
 from src.hardware.simulated_sensor import SimulatedEnvironmentalSensor
 from src.inference.comparator import compare_models_on_pil, format_comparison_delta_rows
+from src.inference.ood import ABSTENTION_LABEL, ABSTENTION_MESSAGE, FeatureCentroidOODDetector
 from src.inference.predictor import (
     CONFIDENCE_THRESHOLD_NOTE,
     DEFAULT_LOW_CONFIDENCE_THRESHOLD,
@@ -148,6 +149,22 @@ CLASS_METADATA: Dict[str, Dict[str, str]] = {
 }
 
 
+def _load_optional_ood_detector(experiment: str) -> FeatureCentroidOODDetector:
+    """Load optional per-experiment ood_centroids.json read-only, else fallback."""
+    candidates = [
+        config.OUTPUTS_DIR / "ood" / experiment / "ood_centroids.json",
+        config.PROJECT_ROOT / "models" / experiment / "ood_centroids.json",
+    ]
+    for path in candidates:
+        if path.is_file():
+            try:
+                return FeatureCentroidOODDetector.load(path)
+            except (OSError, ValueError, TypeError, json.JSONDecodeError):
+                _LOGGER.warning("Failed to load %s; using energy_confidence_fallback.", path)
+                return FeatureCentroidOODDetector()
+    return FeatureCentroidOODDetector()
+
+
 def _get_predictor(experiment: str, device: str = "cpu") -> TorchMobileNetV3Predictor:
     key = (experiment, device)
     if key not in _PREDICTOR_CACHE:
@@ -157,6 +174,7 @@ def _get_predictor(experiment: str, device: str = "cpu") -> TorchMobileNetV3Pred
             device=device,
             require_config=require_cfg,
             low_confidence_threshold=DEFAULT_LOW_CONFIDENCE_THRESHOLD,
+            ood_detector=_load_optional_ood_detector(experiment),
         )
     return _PREDICTOR_CACHE[key]
 
@@ -529,7 +547,7 @@ async def get_gallery_image(request: Request) -> Response:
     if not safe_path.is_file():
         return JSONResponse({"error": "Image not found."}, status_code=404)
 
-    return FileResponse(str(safe_path), headers={"Cache-Control": "private, max-age=300"})
+    return FileResponse(str(safe_path), headers={"Cache-Control": "private, max-age=86400"})
 
 
 async def predict_leaf(request: Request) -> JSONResponse:
@@ -580,6 +598,10 @@ async def predict_leaf(request: Request) -> JSONResponse:
             status_code=500,
         )
 
+    abstained = bool(result.is_ood or result.low_confidence_warning)
+    abstention_msg = (
+        result.abstention_message or ABSTENTION_MESSAGE if abstained else ""
+    )
     probs_list = [
         {
             "class": cls_name,
@@ -602,11 +624,17 @@ async def predict_leaf(request: Request) -> JSONResponse:
             "low_confidence_threshold": DEFAULT_LOW_CONFIDENCE_THRESHOLD,
             "confidence_threshold_note": CONFIDENCE_THRESHOLD_NOTE,
             "is_ood": bool(result.is_ood),
-            "display_label": result.display_label or result.predicted_class,
-            "abstention_message": result.abstention_message,
+            "abstained": abstained,
+            "status_badge": ABSTENTION_LABEL if abstained else "Prediction ready",
+            "display_label": (
+                ABSTENTION_LABEL
+                if abstained
+                else (result.display_label or result.predicted_class)
+            ),
+            "abstention_message": abstention_msg,
             "ood_mode": result.ood_mode,
             "ood_note": (
-                "Uncalibrated fallback heuristic (centroids not yet fitted)."
+                "Uncalibrated fallback heuristic (ood_centroids.json not loaded; centroids not yet fitted)."
                 if result.ood_mode == "energy_confidence_fallback"
                 else "Feature-centroid + energy + confidence detector."
             ),
