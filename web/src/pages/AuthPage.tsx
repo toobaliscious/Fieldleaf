@@ -26,6 +26,33 @@ export function AuthPage({
   const [error, setError] = useState<string | null>(null)
   const [showPassword, setShowPassword] = useState(false)
   const [showResetNotice, setShowResetNotice] = useState(false)
+  const [showTokenForm, setShowTokenForm] = useState(false)
+  const [resetToken, setResetToken] = useState('')
+  const [resetNewPw, setResetNewPw] = useState('')
+  const [resetBusy, setResetBusy] = useState(false)
+  const [resetMsg, setResetMsg] = useState<{ tone: 'ok' | 'err'; text: string } | null>(null)
+
+  async function handleTokenReset() {
+    setResetMsg(null)
+    if (!resetToken.trim() || resetNewPw.length < 8) {
+      setResetMsg({ tone: 'err', text: 'Enter your one-time token and a new password (min 8 chars).' })
+      return
+    }
+    setResetBusy(true)
+    try {
+      const res = await api.resetPasswordWithToken(resetToken.trim(), resetNewPw)
+      setResetMsg({ tone: 'ok', text: res.message })
+      setResetToken('')
+      setResetNewPw('')
+    } catch (err) {
+      setResetMsg({
+        tone: 'err',
+        text: err instanceof Error ? err.message : 'Invalid or expired recovery token.',
+      })
+    } finally {
+      setResetBusy(false)
+    }
+  }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
@@ -385,11 +412,69 @@ export function AuthPage({
             )}
 
             {mode === 'login' && showResetNotice && (
-              <div className="ivory-note" role="status" style={{ fontSize: '0.77rem', display: 'flex', gap: '0.48rem', alignItems: 'flex-start', borderLeftColor: '#a16207' }}>
-                <Info size={14} style={{ flexShrink: 0, color: '#a16207', marginTop: '2px' }} />
-                <span>
-                  <strong>Password reset pending:</strong> This local SQLite demo has no SMTP/email reset service. Ask the local workspace administrator to manage account access safely.
-                </span>
+              <div className="ivory-note" role="status" style={{ fontSize: '0.77rem', display: 'flex', flexDirection: 'column', gap: '0.55rem', borderLeftColor: '#a16207' }}>
+                <div style={{ display: 'flex', gap: '0.48rem', alignItems: 'flex-start' }}>
+                  <Info size={14} style={{ flexShrink: 0, color: '#a16207', marginTop: '2px' }} />
+                  <span>
+                    <strong>Local admin / CLI recovery only:</strong> No public unauthenticated reset
+                    or SMTP email service exists. Ask a local admin to issue a single-use 15-minute
+                    recovery token, or run <code>scripts/reset_password.py</code> on the workstation
+                    (re-hashes with PBKDF2-SHA256 and revokes old sessions). Remote/static previews
+                    have no live auth backend.
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  style={{ padding: '0.35rem 0.65rem', fontSize: '0.74rem', alignSelf: 'flex-start' }}
+                  onClick={() => {
+                    setShowTokenForm((v) => !v)
+                    setResetMsg(null)
+                  }}
+                >
+                  {showTokenForm ? 'Hide token reset' : 'I have a one-time recovery token'}
+                </button>
+                {showTokenForm && (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem', paddingTop: '0.2rem' }}>
+                    <input
+                      className="input"
+                      type="text"
+                      placeholder="One-time recovery token"
+                      value={resetToken}
+                      onChange={(e) => setResetToken(e.target.value)}
+                      autoComplete="off"
+                    />
+                    <input
+                      className="input"
+                      type={showPassword ? 'text' : 'password'}
+                      placeholder="New password (min 8 characters)"
+                      value={resetNewPw}
+                      onChange={(e) => setResetNewPw(e.target.value)}
+                      minLength={8}
+                      autoComplete="new-password"
+                    />
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      disabled={resetBusy}
+                      style={{ padding: '0.45rem 0.8rem', fontSize: '0.78rem' }}
+                      onClick={() => void handleTokenReset()}
+                    >
+                      {resetBusy ? 'Resetting…' : 'Reset Password & Revoke Old Sessions'}
+                    </button>
+                    {resetMsg && (
+                      <div
+                        role={resetMsg.tone === 'err' ? 'alert' : 'status'}
+                        style={{
+                          fontSize: '0.74rem',
+                          color: resetMsg.tone === 'err' ? '#881337' : '#16442c',
+                        }}
+                      >
+                        {resetMsg.text}
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             )}
 

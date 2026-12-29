@@ -33,6 +33,8 @@ SALT_BYTES: int = 16
 MIN_PASSWORD_LENGTH: int = 8
 MAX_FAILED_ATTEMPTS: int = 5
 LOCKOUT_SECONDS: int = 300  # 5 minutes
+RESET_TOKEN_TTL_SECONDS: int = 900  # 15 minutes
+RESET_TOKEN_BYTES: int = 32
 
 _USERNAME_RE = re.compile(r"^[A-Za-z0-9_.-]{3,32}$")
 
@@ -64,6 +66,7 @@ class AuthenticatedUser:
     role: str
     display_name: str
     created_utc: str
+    session_version: int = 1
 
 
 @dataclass(frozen=True)
@@ -97,6 +100,11 @@ def hash_password(
         int(iterations),
     )
     return digest.hex(), raw_salt.hex()
+
+
+def hash_reset_token(raw_token: str) -> str:
+    """Hash a high-entropy single-use recovery token with SHA-256 (never store plaintext)."""
+    return hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
 
 
 def verify_password(
@@ -147,7 +155,29 @@ class SQLiteAuthStore:
                     iterations INTEGER NOT NULL,
                     failed_attempts INTEGER NOT NULL DEFAULT 0,
                     locked_until REAL NOT NULL DEFAULT 0.0,
-                    created_utc TEXT NOT NULL
+                    created_utc TEXT NOT NULL,
+                    session_version INTEGER NOT NULL DEFAULT 1
+                )
+                """
+            )
+            # Safe migration for existing SQLite databases created before session_version
+            cols = {
+                str(r["name"])
+                for r in conn.execute("PRAGMA table_info(users)").fetchall()
+            }
+            if "session_version" not in cols:
+                conn.execute(
+                    "ALTER TABLE users ADD COLUMN session_version INTEGER NOT NULL DEFAULT 1"
+                )
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS password_reset_tokens (
+                    token_hash TEXT PRIMARY KEY,
+                    username TEXT NOT NULL,
+                    created_utc TEXT NOT NULL,
+                    expires_at REAL NOT NULL,
+                    used_at REAL,
+                    issued_by TEXT NOT NULL DEFAULT ''
                 )
                 """
             )
@@ -194,8 +224,8 @@ class SQLiteAuthStore:
                     """
                     INSERT INTO users (
                         username, display_name, role, password_hash, password_salt,
-                        iterations, failed_attempts, locked_until, created_utc
-                    ) VALUES (?, ?, ?, ?, ?, ?, 0, 0.0, ?)
+                        iterations, failed_attempts, locked_until, created_utc, session_version
+                    ) VALUES (?, ?, ?, ?, ?, ?, 0, 0.0, ?, 1)
                     """,
                     (
                         clean_user,
@@ -237,7 +267,7 @@ class SQLiteAuthStore:
             row = conn.execute(
                 """
                 SELECT username, display_name, role, password_hash, password_salt,
-                       iterations, failed_attempts, locked_until, created_utc
+                       iterations, failed_attempts, locked_until, created_utc, session_version
                 FROM users
                 WHERE username = ?
                 """,
@@ -279,6 +309,7 @@ class SQLiteAuthStore:
                         role=row["role"],
                         display_name=row["display_name"],
                         created_utc=row["created_utc"],
+                        session_version=int(row["session_version"] or 1),
                     ),
                 )
 
@@ -316,4 +347,182 @@ class SQLiteAuthStore:
             return AuthResult(
                 False,
                 error=f"Invalid username or password ({remaining_tries} attempt(s) left before lockout).",
+            )
+
+    def is_session_valid(self, username: str, session_version: int) -> bool:
+        """Verify that a signed session cookie's version matches the user's current version."""
+        clean_user = (username or "").strip()
+        if not clean_user:
+            return False
+        with closing(self._connect()) as conn:
+            row = conn.execute(
+                "SELECT session_version FROM users WHERE username = ?",
+                (clean_user,),
+            ).fetchone()
+            if row is None:
+                return False
+            return int(row["session_version"] or 1) == int(session_version)
+
+    def issue_password_reset_token(
+        self,
+        username: str,
+        issued_by: str = "local-cli",
+        ttl_sec: int = RESET_TOKEN_TTL_SECONDS,
+        now_ts: Optional[float] = None,
+    ) -> Tuple[bool, Optional[str], float]:
+        """Issue a single-use SHA-256-hashed recovery token for an existing user.
+
+        Returns `(found_user, raw_token_or_none, expires_at)`. Plaintext tokens
+        are never persisted in SQLite.
+        """
+        clean_user = (username or "").strip()
+        now = float(time.time() if now_ts is None else now_ts)
+        expires_at = now + max(60, int(ttl_sec))
+        if not clean_user:
+            return False, None, expires_at
+
+        with closing(self._connect()) as conn:
+            row = conn.execute(
+                "SELECT username FROM users WHERE username = ?",
+                (clean_user,),
+            ).fetchone()
+            if row is None:
+                return False, None, expires_at
+
+            raw_token = secrets.token_urlsafe(RESET_TOKEN_BYTES)
+            token_hash = hash_reset_token(raw_token)
+            created_utc = datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+            # Invalidate any earlier unused tokens for this user
+            conn.execute(
+                "UPDATE password_reset_tokens SET used_at = ? WHERE username = ? AND used_at IS NULL",
+                (now, clean_user),
+            )
+            conn.execute(
+                """
+                INSERT INTO password_reset_tokens (
+                    token_hash, username, created_utc, expires_at, used_at, issued_by
+                ) VALUES (?, ?, ?, ?, NULL, ?)
+                """,
+                (token_hash, clean_user, created_utc, expires_at, (issued_by or "").strip()[:64]),
+            )
+            conn.commit()
+            return True, raw_token, expires_at
+
+    def reset_password_with_token(
+        self,
+        raw_token: str,
+        new_password: str,
+        now_ts: Optional[float] = None,
+    ) -> AuthResult:
+        """Consume a valid single-use token, re-hash password with PBKDF2, and revoke sessions."""
+        if not isinstance(new_password, str) or len(new_password) < MIN_PASSWORD_LENGTH:
+            return AuthResult(
+                False,
+                error=f"Password must be at least {MIN_PASSWORD_LENGTH} characters long.",
+            )
+        clean_token = (raw_token or "").strip()
+        if not clean_token:
+            return AuthResult(False, error="Invalid or expired recovery token.")
+
+        now = float(time.time() if now_ts is None else now_ts)
+        token_hash = hash_reset_token(clean_token)
+        pw_hash, pw_salt = hash_password(new_password)
+
+        with closing(self._connect()) as conn:
+            row = conn.execute(
+                """
+                SELECT token_hash, username, expires_at, used_at
+                FROM password_reset_tokens
+                WHERE token_hash = ?
+                """,
+                (token_hash,),
+            ).fetchone()
+            if (
+                row is None
+                or row["used_at"] is not None
+                or float(row["expires_at"] or 0.0) <= now
+            ):
+                return AuthResult(False, error="Invalid or expired recovery token.")
+
+            target_user = str(row["username"])
+            user_row = conn.execute(
+                "SELECT username, display_name, role, created_utc, session_version FROM users WHERE username = ?",
+                (target_user,),
+            ).fetchone()
+            if user_row is None:
+                return AuthResult(False, error="Invalid or expired recovery token.")
+
+            new_version = int(user_row["session_version"] or 1) + 1
+            conn.execute(
+                """
+                UPDATE users
+                SET password_hash = ?, password_salt = ?, iterations = ?,
+                    failed_attempts = 0, locked_until = 0.0, session_version = ?
+                WHERE username = ?
+                """,
+                (pw_hash, pw_salt, PBKDF2_ITERATIONS, new_version, target_user),
+            )
+            # Mark token and any other outstanding tokens for this user as consumed
+            conn.execute(
+                "UPDATE password_reset_tokens SET used_at = ? WHERE username = ? AND used_at IS NULL",
+                (now, target_user),
+            )
+            conn.commit()
+            return AuthResult(
+                True,
+                user=AuthenticatedUser(
+                    username=user_row["username"],
+                    role=user_row["role"],
+                    display_name=user_row["display_name"],
+                    created_utc=user_row["created_utc"],
+                    session_version=new_version,
+                ),
+            )
+
+    def admin_reset_password(self, username: str, new_password: str) -> AuthResult:
+        """Local admin/CLI helper to reset a password, clear lockout, and revoke sessions."""
+        clean_user = (username or "").strip()
+        if not isinstance(new_password, str) or len(new_password) < MIN_PASSWORD_LENGTH:
+            return AuthResult(
+                False,
+                error=f"Password must be at least {MIN_PASSWORD_LENGTH} characters long.",
+            )
+        if not clean_user:
+            return AuthResult(False, error="Username is required.")
+
+        now = float(time.time())
+        pw_hash, pw_salt = hash_password(new_password)
+        with closing(self._connect()) as conn:
+            row = conn.execute(
+                "SELECT username, display_name, role, created_utc, session_version FROM users WHERE username = ?",
+                (clean_user,),
+            ).fetchone()
+            if row is None:
+                return AuthResult(False, error="User not found.")
+
+            new_version = int(row["session_version"] or 1) + 1
+            conn.execute(
+                """
+                UPDATE users
+                SET password_hash = ?, password_salt = ?, iterations = ?,
+                    failed_attempts = 0, locked_until = 0.0, session_version = ?
+                WHERE username = ?
+                """,
+                (pw_hash, pw_salt, PBKDF2_ITERATIONS, new_version, clean_user),
+            )
+            conn.execute(
+                "UPDATE password_reset_tokens SET used_at = ? WHERE username = ? AND used_at IS NULL",
+                (now, clean_user),
+            )
+            conn.commit()
+            return AuthResult(
+                True,
+                user=AuthenticatedUser(
+                    username=row["username"],
+                    role=row["role"],
+                    display_name=row["display_name"],
+                    created_utc=row["created_utc"],
+                    session_version=new_version,
+                ),
             )

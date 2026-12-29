@@ -230,6 +230,12 @@ export const api = {
       body: JSON.stringify(payload),
     }),
   logout: () => req<AuthState>('/api/auth/logout', { method: 'POST' }),
+  resetPasswordWithToken: (token: string, new_password: string) =>
+    req<{ ok: boolean; message: string }>('/api/auth/recovery/reset', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token, new_password }),
+    }),
   overview: () => req<OverviewData>('/api/overview'),
   gallery: (perClass = 6) => req<{ classes: GalleryClass[] }>(`/api/gallery?per_class=${perClass}`),
   predict: (file: File, experiment: string, device: string) => {

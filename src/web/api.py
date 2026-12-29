@@ -80,6 +80,11 @@ _SIM_SENSOR = SimulatedEnvironmentalSensor(seed=42)
 _SENSOR_HISTORY: Deque[Dict[str, Any]] = deque(maxlen=60)
 _HAL_SERIAL_PORT: str = ""
 
+# Rate limiting & safety guards for /api/auth/recovery/*
+_RECOVERY_RATE_LIMIT_MAX = 10
+_RECOVERY_RATE_LIMIT_WINDOW_SEC = 60.0
+_RECOVERY_RATE_BUCKETS: Dict[str, Deque[float]] = {}
+
 # Rate limiting & safety guards for /api/assistant
 _ASSISTANT_MAX_MESSAGE_LEN = 600
 _ASSISTANT_RATE_LIMIT_MAX = 20
@@ -179,6 +184,19 @@ def _get_predictor(experiment: str, device: str = "cpu") -> TorchMobileNetV3Pred
     return _PREDICTOR_CACHE[key]
 
 
+def _check_recovery_rate_limit(key: str) -> bool:
+    """Sliding-window rate limit for password recovery endpoints."""
+    now = time.monotonic()
+    bucket = _RECOVERY_RATE_BUCKETS.setdefault(key, deque())
+    cutoff = now - _RECOVERY_RATE_LIMIT_WINDOW_SEC
+    while bucket and bucket[0] < cutoff:
+        bucket.popleft()
+    if len(bucket) >= _RECOVERY_RATE_LIMIT_MAX:
+        return False
+    bucket.append(now)
+    return True
+
+
 def _get_current_user(request: Request) -> Optional[Dict[str, str]]:
     token = request.cookies.get(SESSION_COOKIE_NAME)
     if not token:
@@ -186,10 +204,19 @@ def _get_current_user(request: Request) -> Optional[Dict[str, str]]:
     try:
         payload = _SIGNER.loads(token, max_age=SESSION_MAX_AGE_SEC)
         if isinstance(payload, dict) and payload.get("username") and payload.get("role"):
+            username = str(payload["username"])
+            # Enforce server-side session revocation when session_version is present
+            if "session_version" in payload:
+                try:
+                    sv = int(payload["session_version"])
+                except (TypeError, ValueError):
+                    return None
+                if not _AUTH_STORE.is_session_valid(username, sv):
+                    return None
             return {
-                "username": str(payload["username"]),
+                "username": username,
                 "role": str(payload["role"]),
-                "display_name": str(payload.get("display_name") or payload["username"]),
+                "display_name": str(payload.get("display_name") or username),
                 "created_utc": str(payload.get("created_utc") or ""),
             }
     except (BadSignature, SignatureExpired):
@@ -405,6 +432,85 @@ async def auth_register(request: Request) -> JSONResponse:
 
 async def auth_logout(request: Request) -> JSONResponse:
     resp = JSONResponse({"authenticated": False})
+    resp.delete_cookie(SESSION_COOKIE_NAME, path="/")
+    return resp
+
+
+async def auth_recovery_issue(request: Request) -> JSONResponse:
+    """Admin-only single-use password recovery token issuer (non-enumerating)."""
+    admin_user, err = _require_permission(request, "manage_users")
+    if err is not None:
+        return err
+    assert admin_user is not None
+
+    rate_key = f"issue:{admin_user['username']}:{request.client.host if request.client else 'local'}"
+    if not _check_recovery_rate_limit(rate_key):
+        return JSONResponse(
+            {"error": "Too many recovery requests. Please wait before trying again."},
+            status_code=429,
+        )
+
+    try:
+        body = await request.json()
+    except Exception:
+        return JSONResponse({"error": "Invalid JSON body."}, status_code=400)
+    if not isinstance(body, dict):
+        return JSONResponse({"error": "JSON object expected."}, status_code=400)
+
+    target_username = str(body.get("username", "")).strip()
+    if not target_username:
+        return JSONResponse({"error": "Target username is required."}, status_code=400)
+
+    found, raw_token, expires_at = _AUTH_STORE.issue_password_reset_token(
+        username=target_username,
+        issued_by=admin_user["username"],
+    )
+    # Non-enumerating generic message whether or not the target account exists
+    payload: Dict[str, Any] = {
+        "ok": True,
+        "message": (
+            "If the specified local account exists, a single-use recovery token has been prepared. "
+            "Tokens expire in 15 minutes and are stored hashed only."
+        ),
+        "expires_at": int(expires_at),
+    }
+    if found and raw_token is not None:
+        payload["recovery_token"] = raw_token
+    return JSONResponse(payload, status_code=200)
+
+
+async def auth_recovery_reset(request: Request) -> JSONResponse:
+    """Redeem a single-use recovery token, re-hash password, and revoke existing sessions."""
+    client_host = request.client.host if request.client else "local"
+    if not _check_recovery_rate_limit(f"reset:{client_host}"):
+        return JSONResponse(
+            {"error": "Too many reset attempts. Please wait before trying again."},
+            status_code=429,
+        )
+
+    try:
+        body = await request.json()
+    except Exception:
+        return JSONResponse({"error": "Invalid JSON body."}, status_code=400)
+    if not isinstance(body, dict):
+        return JSONResponse({"error": "JSON object expected."}, status_code=400)
+
+    raw_token = str(body.get("token", ""))
+    new_password = str(body.get("new_password", ""))
+    res = _AUTH_STORE.reset_password_with_token(raw_token=raw_token, new_password=new_password)
+    if not res.ok:
+        return JSONResponse(
+            {"error": res.error or "Invalid or expired recovery token."},
+            status_code=400,
+        )
+
+    resp = JSONResponse(
+        {
+            "ok": True,
+            "message": "Password updated. Previous sessions have been invalidated — please sign in again.",
+        },
+        status_code=200,
+    )
     resp.delete_cookie(SESSION_COOKIE_NAME, path="/")
     return resp
 
@@ -1214,6 +1320,8 @@ routes = [
     Route("/api/auth/login", auth_login, methods=["POST"]),
     Route("/api/auth/register", auth_register, methods=["POST"]),
     Route("/api/auth/logout", auth_logout, methods=["POST"]),
+    Route("/api/auth/recovery/issue", auth_recovery_issue, methods=["POST"]),
+    Route("/api/auth/recovery/reset", auth_recovery_reset, methods=["POST"]),
     Route("/api/overview", get_overview, methods=["GET"]),
     Route("/api/gallery", get_gallery, methods=["GET"]),
     Route("/api/gallery/image/{class_name}/{filename}", get_gallery_image, methods=["GET"]),
